@@ -1,6 +1,6 @@
 import math
-from enum import Enum
 
+import common
 import matplotlib.pyplot as plt
 import numpy as np
 import tabulate as tab
@@ -35,9 +35,9 @@ def part_2_b():
 
     _fig, ax = plt.subplots()
     approximators = [
-        (riemann, "Riemann Midpoint"),
-        (trapezoidal, "Trapezoidal Rule"),
-        (simpsons, "Simpsons Rule"),
+        (common.riemann, "Riemann Midpoint"),
+        (common.trapezoidal, "Trapezoidal Rule"),
+        (common.simpsons, "Simpsons Rule"),
     ]
 
     for approximator, name in approximators:
@@ -60,7 +60,7 @@ def part_2_b():
 
 def part_3_b():
     f = lambda x: np.e ** (-(x**2))
-    (value, iterations) = integral(f, 0, 2, 1e-10, 30)
+    (value, iterations) = common.integral(f, 0, 2, 1e-10, 30)
     sigmoid = math.sqrt(math.pi) / 2.0 * math.erf(2)
     error = np.abs(sigmoid - value)
 
@@ -69,69 +69,14 @@ def part_3_b():
     )
 
 
-def integral(
-    f, a: float, b: float, tolerance: float, max_iter: int
-) -> tuple[float, int]:
-    i = 1
-    current = simpsons(f, a, b, 2**i)
-
-    while i < max_iter:
-        i += 1
-        previous = current
-        current = simpsons(f, a, b, 2**i)
-
-        if np.abs(previous - current) < tolerance:
-            break
-
-    return (current, i)
-
-
-def simpsons(f, a: float, b: float, n: int) -> float:
-    t_1 = trapezoidal(f, a, b, n // 2)
-    t_2 = trapezoidal(f, a, b, n)
-    return (4 * t_2 - t_1) / 3.0
-
-
-def trapezoidal(f, a: float, b: float, n: int) -> float:
-    width = (b - a) / n
-    x = a + width * np.arange(n + 1)
-    y = f(x)
-
-    # All but the first and last value have two halves present.
-    return width * (np.sum(y) - (y[0] + y[n]) / 2.0)
-
-
-class Method(Enum):
-    Left = 0
-    Right = 1
-    Center = 2
-
-
-def riemann(f, a: float, b: float, n: int, method: Method = Method.Center) -> float:
-    width = (b - a) / n
-    x = None
-
-    match method:
-        case Method.Left:
-            x = a + width * np.arange(n)
-        case Method.Right:
-            x = a + width * np.arange(1, n + 1)
-            print()
-        case Method.Center:
-            # x = a + h/2 + h * n <==> a + h(n + 1/2)
-            x = a + width * (np.arange(n) + 1 / 2)
-
-    return width * np.sum(f(x))
-
-
 def perform_riemann(f, a, b, expected, n_list):
     rows = []
 
     for n in n_list:
         columns = [n]
 
-        for method in Method:
-            result = riemann(f, a, b, n, method)
+        for method in common.Method:
+            result = common.riemann(f, a, b, n, method)
             error = np.abs(result - expected)
             columns.append(error)
 
@@ -140,7 +85,7 @@ def perform_riemann(f, a, b, expected, n_list):
     print(
         tab.tabulate(
             rows,
-            headers=["n"] + list(Method),
+            headers=["n"] + list(common.Method),
             tablefmt="simple_outline",
             floatfmt=".2e",
         )
