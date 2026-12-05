@@ -204,15 +204,23 @@ def part_3_c():
 
 
 if __name__ == "__main__":
+    print("part_1_a")
     part_1_a()
+    print("part_1_b")
     part_1_b()
+    print("part_1_c")
     part_1_c()
+    print("part_1_d")
     part_1_d()
-
+    print("part_2_a")
     part_2_a()
+    print("part_2_b")
     part_2_b()
+    print("part_2_c")
     part_2_c()
-
+    print("part_3_a")
     part_3_a()
+    print("part_3_b")
     part_3_b()
+    print("part_3_c")
     part_3_c()
