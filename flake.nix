@@ -39,6 +39,7 @@
 
             packages = with pkgs; [
               python314Packages.numpy
+              python314Packages.scipy
               python314Packages.matplotlib
               python314Packages.tabulate
             ];
