@@ -127,6 +127,48 @@ def part_2_d():
     print_comparison(prepared_euler, prepared_scipy)
 
 
+def diffusion_ode_system(a, b, c, K_1, K_2):
+    return lambda _x, y: np.array(
+        [(a + b * y[0]) * (K_1 - y[0]), c * (y[0] + y[1]) * (K_2 - y[1])]
+    )
+
+
+def applied_diffusion():
+    return diffusion_ode_system(0.01, 0.01, 0.0025, 50, 100)
+
+
+def solve_diffusion(n):
+    return euler(applied_diffusion(), 0, 30, [0, 0], n)
+
+
+def part_3_a():
+    def build_plot(ax):
+        n = 1000
+        x, y_system = solve_diffusion(n)
+        ax.plot(x, y_system[:, 0], label=f"Euler's method, innovators for n = {n}")
+        ax.plot(x, y_system[:, 1], label=f"Euler's method, imitators for n = {n}")
+
+    with_plot(build_plot, horizontal_label="Months", vertical_label="Count")
+
+
+def part_3_b():
+    x, y_system = solve_diffusion(1000)
+
+    t_1 = x[np.where(y_system[:, 0] / 50 > 0.95)[0][0]]
+    t_2 = x[np.where(y_system[:, 1] / 100 > 0.95)[0][0]]
+    print(f"95% reach achieved at t={t_1} for innovators, and t={t_2} for imitators.")
+
+
+def part_3_c():
+    def build_plot(ax):
+        x, y_system = solve_diffusion(1000)
+        y_prime = applied_diffusion()(x, np.transpose(y_system))
+        ax.plot(x, y_prime[:][0], label="y_1_prime")
+        ax.plot(x, y_prime[:][1], label="y_2_prime")
+
+    with_plot(build_plot, horizontal_label="Months", vertical_label="Count / Months")
+
+
 def with_plot(fn, horizontal_label="x", vertical_label="y"):
     _fig, ax = plt.subplots()
 
@@ -184,3 +226,6 @@ if __name__ == "__main__":
     part_2_b()
     part_2_c()
     part_2_d()
+    part_3_a()
+    part_3_b()
+    part_3_c()
