@@ -133,12 +133,63 @@ def diffusion_ode_system(a, b, c, K_1, K_2):
     )
 
 
+class DiffConst:
+    @staticmethod
+    def k1():
+        return 50
+
+    @staticmethod
+    def k2():
+        return 100
+
+    @staticmethod
+    def a():
+        return 0.01
+
+    @staticmethod
+    def b():
+        return 0.01
+
+    @staticmethod
+    def c():
+        return 0.0025
+
+    @staticmethod
+    def start():
+        return 0
+
+    @staticmethod
+    def end():
+        return 30
+
+    @staticmethod
+    def y_exact(t):
+        exp = lambda t: np.e ** (-t * (DiffConst.a() + DiffConst.b() * DiffConst.k1()))
+        return (
+            DiffConst.k1()
+            * (1 - exp(t))
+            / (1 + DiffConst.b() * DiffConst.k1() / DiffConst.a() * exp(t))
+        )
+
+
 def applied_diffusion():
-    return diffusion_ode_system(0.01, 0.01, 0.0025, 50, 100)
+    return diffusion_ode_system(
+        DiffConst.a(),
+        DiffConst.b(),
+        DiffConst.c(),
+        DiffConst.k1(),
+        DiffConst.k2(),
+    )
 
 
 def solve_diffusion(n):
-    return euler(applied_diffusion(), 0, 30, [0, 0], n)
+    return euler(
+        applied_diffusion(),
+        DiffConst.start(),
+        DiffConst.end(),
+        [0, 0],
+        n,
+    )
 
 
 def part_3_a():
@@ -148,15 +199,22 @@ def part_3_a():
         ax.plot(x, y_system[:, 0], label=f"Euler's method, innovators for n = {n}")
         ax.plot(x, y_system[:, 1], label=f"Euler's method, imitators for n = {n}")
 
+        x = np.linspace(DiffConst.start(), DiffConst.end(), n)
+        ax.plot(x, DiffConst.y_exact(x), label="Exact solution for innovators")
+
     with_plot(build_plot, horizontal_label="Months", vertical_label="Count")
 
 
 def part_3_b():
     x, y_system = solve_diffusion(1000)
 
-    t_1 = x[np.where(y_system[:, 0] / 50 > 0.95)[0][0]]
-    t_2 = x[np.where(y_system[:, 1] / 100 > 0.95)[0][0]]
+    t_1 = x[np.where(y_system[:, 0] / DiffConst.k1() > 0.95)[0][0]]
+    t_2 = x[np.where(y_system[:, 1] / DiffConst.k2() > 0.95)[0][0]]
     print(f"95% reach achieved at t={t_1} for innovators, and t={t_2} for imitators.")
+
+    # Last picked to avoid equal value at t = 0.
+    t_3 = x[np.where(np.abs(y_system[:, 0] - y_system[:, 1]) < 0.1)[0][-1]]
+    print(f"Imitators become a larger group after t={t_3}")
 
 
 def part_3_c():
